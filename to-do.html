@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do-List</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, sans-serif;
+        }
+
+        body{
+            background: linear-gradient(135deg,#141e30,#243b55);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            height: 100vh;
+        }
+
+        .container{
+            width: 400px;
+            backdrop-filter: blur(12px);
+            border:1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            box-shadow:0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .main{
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 25px;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .date-time{
+            text-align:center;
+            margin-top:15px;
+            margin-bottom:20px;
+            color:#ddd;
+        }
+
+        .date-time p{
+            margin:5px 0;
+            font-size:15px;
+            letter-spacing:1px;
+        }
+
+        .counter{
+            display:flex;
+            justify-content:space-between;
+            gap:10px;
+            margin-bottom:20px;
+            background:rgba(255,255,255,0.08);
+            padding:12px;
+            border-radius:12px;
+            font-size:14px;
+        }
+
+        .counter span{
+            flex:1;
+            text-align:center;
+        }
+
+        .box{
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            margin-top: 50px;
+        }
+
+        .box input{
+            border: none;
+            padding: 18px;
+            border-radius: 20px;
+            background:rgba(101, 129, 129, 0.1);
+            font-size: 18px;
+            color: white;
+            align-items: center;
+            flex: 1;
+        }
+
+        .box input::placeholder{
+            color: #ccc;
+        }
+
+        .box button{
+            border: none;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            transition: 0.3s;
+            background:#00c853;
+        }
+
+        .box button:hover{
+            background:#00e676;
+            transform:scale(1.09);
+        }
+
+        .task{
+            background:rgba(255,255,255,0.08);
+            padding:15px;
+            border-radius:14px;
+            margin-bottom:12px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            transition:0.3s;
+        }
+
+        .task-list{
+            list-style:none;
+            max-height:350px;
+            overflow-y:auto;
+        }
+
+        .task:hover{
+            transform:translateY(-2px);
+            background:rgba(255,255,255,0.12);
+        }
+
+        .task span{
+        cursor:pointer;
+        font-size:16px;
+        }
+
+        .completed{
+        text-decoration:line-through;
+        opacity:0.5;
+        }
+
+        .delete-btn{
+        border:none;
+        background:#ff0000;
+        color:white;
+        padding:8px 12px;
+        border-radius:8px;
+        cursor:pointer;
+        transition:0.3s;
+        }
+
+        .delete-btn:hover{
+        background:#ff4569;
+        }
+
+        ::-webkit-scrollbar{
+        width:6px;
+        }
+
+        ::-webkit-scrollbar-thumb{
+        background:#888;
+        border-radius:10px;
+        }
+
+
+    </style>
+
+</head>
+<body>
+    
+    <div class="container">
+
+        <div class="main">
+            <h1>To-Do-List</h1>
+
+                <div class="date-time">
+
+                    <p id="date"></p>
+                    <p id="time"></p>
+
+                </div>
+
+                <div class="counter">
+
+                    <span>Total : <b id="totalTasks">0</b></span>
+
+                    <span>Completed : <b id="completedTasks">0</b></span>
+
+                    <span>Pending : <b id="pendingTasks">0</b></span>
+
+                </div>          
+
+            <div class="box">
+                <input type="text" id="task" placeholder="Enter your task here">
+                <button id="addbtn">Add</button>
+            </div>
+
+            <ul class="task-list" id="taskList"></ul>
+
+
+
+        </div>
+
+    </div>
+
+
+
+
+
+<script>
+
+        const taskInput = document.getElementById("task");
+        const addBtn = document.getElementById("addbtn");
+        const taskList = document.getElementById("taskList");
+
+        const dateEl = document.getElementById("date");
+        const timeEl = document.getElementById("time");
+
+        const totalTasks = document.getElementById("totalTasks");
+        const completedTasks = document.getElementById("completedTasks");
+        const pendingTasks = document.getElementById("pendingTasks");
+
+        loadTasks();
+
+        updateDateTime();
+
+        setInterval(updateDateTime,1000);
+
+        addBtn.addEventListener("click", addTask);
+
+        taskInput.addEventListener("keypress", function(e){
+
+            if(e.key === "Enter"){
+                addTask();
+            }
+
+        });
+
+        function addTask(){
+
+            const text = taskInput.value.trim();
+
+            if(text === ""){
+                alert("Please enter a valid task");
+                return;
+            }
+
+            createTask(text);
+
+            saveTasks();
+
+            taskInput.value = "";
+        }
+
+        function createTask(text, completed = false){
+
+            const li = document.createElement("li");
+
+            li.className = "task";
+
+            li.innerHTML = `
+            
+                <span class="${completed ? 'completed' : ''}">
+                    ${text}
+                </span>
+
+                <button class="delete-btn">Delete</button>
+
+            `;
+
+            const span = li.querySelector("span");
+
+            span.addEventListener("click", function(){
+
+                span.classList.toggle("completed");
+
+                saveTasks();
+
+                updateCounter();
+
+            });
+
+            const deleteBtn = li.querySelector("button");
+
+            deleteBtn.addEventListener("click", function(){
+
+                li.remove();
+
+                saveTasks();
+
+                updateCounter();
+
+            });
+
+            taskList.appendChild(li);
+
+            updateCounter();
+        }
+
+        function saveTasks(){
+
+            const tasks = [];
+
+            document.querySelectorAll(".task").forEach(function(task){
+
+                tasks.push({
+
+                    text: task.querySelector("span").innerText,
+
+                    completed: task.querySelector("span")
+                    .classList.contains("completed")
+
+                });
+
+            });
+
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function loadTasks(){
+
+            const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+            tasks.forEach(function(task){
+
+                createTask(task.text, task.completed);
+
+            });
+
+        }
+
+        function updateDateTime(){
+
+            const now = new Date();
+
+            dateEl.innerText = now.toDateString();
+
+            timeEl.innerText = now.toLocaleTimeString();
+
+        }
+
+        function updateCounter(){
+
+            const allTasks = document.querySelectorAll(".task");
+
+            const completed = document.querySelectorAll(".completed");
+
+            totalTasks.innerText = allTasks.length;
+
+            completedTasks.innerText = completed.length;
+
+            pendingTasks.innerText = allTasks.length - completed.length;
+
+        }
+
+    </script>
+
+
+
+
+
+
+
+
+
+</body>
+</html>
+
+
+
+
